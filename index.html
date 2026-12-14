@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>Историческая хронология — тренажёр</title>
+<title>Тренажёр обучения — история и литература</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#edf3fb;--muted:#9aabc1;--accent:#8eb8ff;--accent2:#c3d8ff;--green:#73d6ad;--red:#ff9292;--gold:#e8c78b;--shadow:0 18px 50px rgba(0,0,0,.24)}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3453 0%,transparent 55%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
@@ -19,6 +19,46 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:20p
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:17px}.rate-actions{display:none}.rate-actions.show{display:flex}.session-note{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}.result{display:none;margin-top:18px}.result.show{display:block}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.result-cell{border:1px solid var(--line);background:#101a29;border-radius:13px;padding:14px}.result-cell b{display:block;font-size:24px}.result-cell span{font-size:12px;color:var(--muted)}.miss-list{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}.miss-item{font-size:13px;color:#c5d2e2;padding:7px 0;border-bottom:1px solid rgba(38,54,77,.55)}.empty{color:var(--muted);font-size:13px}.footer{display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--muted);font-size:11px;margin-top:20px}.hidden{display:none!important}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#d7e7ff;color:#0b1727;padding:10px 15px;border-radius:11px;font-size:13px;font-weight:700;transition:.2s;box-shadow:var(--shadow);z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:720px){.timeline-tools{grid-template-columns:1fr}.timeline-item{grid-template-columns:1fr;gap:5px}.wrap{width:min(100% - 22px,620px);padding-top:21px}.local-tag{display:none}.stats{gap:7px}.stat{padding:11px}.stat-value{font-size:21px}.panel{padding:15px;border-radius:18px}.modes{grid-template-columns:1fr;gap:8px}.mode{min-height:0;padding:12px}.mode-name{margin-top:5px}.controls{grid-template-columns:1fr 1fr}.field:first-child{grid-column:1/-1}.pair-field.visible,.interval-date-field.visible{grid-column:1/-1}.start-row{align-items:flex-start;flex-direction:column}.start-row .btn{width:100%}.flashcard{min-height:250px;padding:23px 16px}.practice-top{flex-wrap:wrap}.progress-wrap{order:3;max-width:none;flex-basis:100%}.result-grid{gap:7px}.result-cell{padding:10px}.result-cell b{font-size:21px}.footer{align-items:flex-start;flex-direction:column}}
+
+/* Литература: единый стиль с историческим тренажёром */
+.literature-panel{display:none;margin-top:0}.literature-panel.show{display:block}
+.lit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}
+.lit-head .section-title{font-size:24px;margin:5px 0 7px}.lit-intro{font-size:13px;color:var(--muted);line-height:1.55;max-width:680px;margin:0}
+.lit-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.lit-book{display:flex;justify-content:space-between;align-items:center;gap:18px;border:1px solid #344963;background:linear-gradient(125deg,#1b304a,#142338);border-radius:16px;padding:17px;margin:18px 0}
+.lit-label{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:6px}
+.lit-book-title{font-size:17px;font-weight:780;line-height:1.35}.lit-source{font-size:12px;color:var(--muted);margin-top:5px}
+.lit-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 20px}
+.lit-stat{background:#101a29;border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.lit-stat span{display:block;color:var(--muted);font-size:11px}.lit-stat b{display:block;font-size:21px;margin-top:4px}
+.lit-progress-track{height:5px;background:#26364b;border-radius:8px;overflow:hidden;margin:0 0 20px}.lit-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6e9fe6,#a8caff);transition:width .2s}
+.lit-section{border-top:1px solid var(--line);padding-top:19px;margin-top:19px}
+.lit-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.lit-section h3{font-size:17px;margin:0;font-weight:780;letter-spacing:-.02em}
+.lit-status{background:#0d1726;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:7px 9px;font:inherit;font-size:12px;max-width:160px}
+.lit-copy{font-size:13px;color:#c5d2e2;line-height:1.6;margin:8px 0}
+.lit-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+.lit-fact{background:#101a29;border:1px solid rgba(38,54,77,.9);border-radius:12px;padding:12px}
+.lit-fact b{display:block;color:var(--accent2);font-size:12px;margin-bottom:5px}
+.lit-fact span{display:block;color:#bdcadd;font-size:12px;line-height:1.5}
+.lit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.lit-card{background:#101a29;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.lit-card-top{display:flex;align-items:flex-start;gap:9px}
+.lit-number{display:grid;place-items:center;flex:0 0 25px;height:25px;border:1px solid #405a79;border-radius:8px;color:var(--accent2);font-size:11px;font-weight:800}
+.lit-card-title{font-size:13px;font-weight:780;line-height:1.4;padding-top:3px}
+.lit-definition{font-size:12px;color:#c5d2e2;line-height:1.55;margin:9px 0 7px}
+.lit-example{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.lit-example b{color:var(--green)}
+.lit-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(38,54,77,.7);padding-top:9px;margin-top:10px}
+.lit-card-foot label{font-size:11px;color:var(--muted)}
+.lit-method{border:1px solid #344963;background:#13243a;border-radius:14px;padding:15px;margin-top:20px}
+.lit-method h3{font-size:14px;margin:0 0 9px}.lit-method p{font-size:12px;color:#c5d2e2;line-height:1.55;margin:5px 0}
+.lit-recall{margin-top:17px;border:1px solid var(--line);border-radius:14px;padding:15px;background:#111d2d}
+.lit-recall h3{font-size:14px;margin:0 0 7px}.lit-recall p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+.lit-recall-actions{display:flex;gap:8px;flex-wrap:wrap}
+.lit-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+@media(max-width:720px){.lit-head{flex-direction:column}.lit-link{width:100%}.lit-book{align-items:flex-start;flex-direction:column}.lit-stats{gap:7px}.lit-stat{padding:10px}.lit-stat b{font-size:19px}.lit-facts,.lit-grid{grid-template-columns:1fr}.lit-section-head{align-items:flex-start;flex-direction:column}.lit-status{max-width:none;width:100%}.lit-card-foot{align-items:flex-start;flex-direction:column}.lit-card-foot .lit-status{width:100%}}
+
 </style>
 </head>
 <body>
@@ -40,6 +80,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:20p
   <nav class="tabs" aria-label="Разделы тренажёра">
     <button class="tab active" data-tab="training" type="button">Тренировка</button>
     <button class="tab" data-tab="chronology" type="button">Вся хронология</button>
+    <button class="tab" data-tab="literature" type="button">Литература</button>
   </nav>
 
   <section class="panel chronology-panel" id="chronologyPanel">
@@ -58,6 +99,82 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:20p
     <div class="timeline-count" id="timelineCount"></div>
     <div class="timeline" id="timelineList"></div>
   </section>
+
+
+  <section class="panel literature-panel" id="literaturePanel" aria-label="Раздел литературы">
+    <div class="lit-head">
+      <div>
+        <div class="eyebrow">Раздел обучения</div>
+        <h2 class="section-title">Литература</h2>
+        <p class="lit-intro">Изучение книг по частям и главам. Для каждого материала фиксируем не только чтение, но и понимание, самостоятельное воспроизведение и применение.</p>
+      </div>
+      <a class="btn btn-secondary lit-link" href="https://ru.wikisource.org/wiki/Краткое_руководство_к_красноречию_(Ломоносов)" target="_blank" rel="noopener noreferrer">Открыть оригинал ↗</a>
+    </div>
+
+    <div class="lit-book">
+      <div>
+        <div class="lit-label">Текущая книга</div>
+        <div class="lit-book-title">М. В. Ломоносов · «Краткое руководство к красноречию»</div>
+        <div class="lit-source">Источник: Wikisource · читаем последовательно</div>
+      </div>
+      <div class="lit-label">Метод: краткость · порядок · примеры</div>
+    </div>
+
+    <div class="lit-stats" aria-label="Прогресс изучения литературы">
+      <div class="lit-stat"><span>Материалы начаты</span><b id="litStarted">0</b></div>
+      <div class="lit-stat"><span>Отмечено «усвоено»</span><b id="litMastered">0</b></div>
+      <div class="lit-stat"><span>Всего элементов</span><b id="litTotal">18</b></div>
+    </div>
+    <div class="lit-progress-track" aria-label="Общий прогресс"><div class="lit-progress-fill" id="litProgressFill"></div></div>
+
+    <section class="lit-section">
+      <div class="lit-section-head">
+        <h3>Вступление</h3>
+        <select class="lit-status" data-lit-status="intro" aria-label="Статус вступления">
+          <option value="not-started">Не изучено</option><option value="read">Ознакомился</option><option value="understand">Понимаю</option><option value="mastered">Усвоено</option>
+        </select>
+      </div>
+      <p class="lit-copy"><b>Красноречие</b> — искусство ясно, правильно и убедительно выражать мысли, чтобы воздействовать на слушателя.</p>
+      <div class="lit-facts">
+        <div class="lit-fact"><b>Три раздела книги</b><span>Риторика — общие правила речи; оратория — составление прозаических речей; поэзия — создание стихотворных произведений.</span></div>
+        <div class="lit-fact"><b>Три составляющие риторики</b><span>Изобретение — найти мысли и доводы; расположение — выстроить их по порядку; украшение — сделать речь выразительной.</span></div>
+        <div class="lit-fact"><b>Как развивается красноречие</b><span>Природные способности, знание правил, подражание хорошим авторам, постоянные упражнения и широкие знания.</span></div>
+        <div class="lit-fact"><b>Главное требование к речи</b><span>Мысль должна быть понятной и уместной. Важны порядок изложения, подходящие примеры, выразительность и навык произношения.</span></div>
+      </div>
+    </section>
+
+    <section class="lit-section">
+      <div class="lit-section-head">
+        <h3>Часть I · Изобретение · Глава I</h3>
+        <select class="lit-status" data-lit-status="chapter-1" aria-label="Статус первой главы">
+          <option value="not-started">Не изучено</option><option value="read">Ознакомился</option><option value="understand">Понимаю</option><option value="mastered">Усвоено</option>
+        </select>
+      </div>
+      <p class="lit-copy"><b>Риторическое изобретение</b> — поиск идей, с помощью которых раскрывают тему. Идея — представление предмета или действия в уме: простая идея содержит одно представление, сложная соединяет несколько представлений в общую мысль.</p>
+      <p class="lit-copy"><b>Общие места риторики</b> — 16 направлений, с которых можно рассмотреть предмет, человека или событие, чтобы найти материал для речи.</p>
+      <div class="lit-grid" id="literatureConcepts"></div>
+
+      <div class="lit-recall">
+        <h3>Проверка воспроизведения</h3>
+        <p>Сначала попробуй назвать 16 общих мест без подсказки. Затем выбери свой реальный результат. «Усвоено» ставь только тогда, когда можешь воспроизвести список, объяснить пункты и применить их к теме.</p>
+        <div class="lit-recall-actions">
+          <button class="btn btn-quiet" type="button" data-lit-recall="read">Пока не воспроизвожу</button>
+          <button class="btn btn-secondary" type="button" data-lit-recall="understand">Могу объяснить часть</button>
+          <button class="btn btn-primary" type="button" data-lit-recall="mastered">Воспроизвёл и применил</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="lit-method">
+      <h3>Наш метод обучения</h3>
+      <p><b>Краткость:</b> оставляем главную мысль и необходимые детали.</p>
+      <p><b>Порядок:</b> двигаемся от вступления к главам и от простого к сложному.</p>
+      <p><b>Примеры:</b> каждое новое понятие объясняем на конкретном случае.</p>
+      <p><b>Упражнения:</b> проверяем узнавание, воспроизведение и применение отдельно.</p>
+    </div>
+    <p class="lit-note">Прогресс сохраняется в локальном хранилище этого браузера. Он не синхронизируется автоматически между разными устройствами.</p>
+  </section>
+
 
   <section class="panel" id="setupPanel">
     <h2 class="section-title">Выбери режим тренировки</h2>
@@ -162,16 +279,100 @@ const EVENTS = [
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
+
+const LIT_CONCEPTS = [
+  {id:'lit-01',title:'Род и вид',definition:'Рассмотреть общее понятие и его отдельные виды или представителей.',example:'Род — река; отдельные представители — Нева и Волга.'},
+  {id:'lit-02',title:'Целое и части',definition:'Рассмотреть предмет как единое целое и разобрать, из каких частей он состоит.',example:'Город как целое: улицы, площади, дома и мосты.'},
+  {id:'lit-03',title:'Материальные свойства',definition:'Описать физические и чувственно воспринимаемые свойства: величину, форму, вес, цвет, звук, запах, вкус, тепло и движение.',example:'Колокол: металлический, тяжёлый, твёрдый; при ударе издаёт громкий звук.'},
+  {id:'lit-04',title:'Жизненные свойства',definition:'Рассмотреть способности и качества живого существа: память, воображение, волю, чувства, добродетели, пороки, положение в обществе, телесные свойства и органы чувств.',example:'О человеке можно рассказать через его память, смелость, страхи, здоровье, положение и способности.'},
+  {id:'lit-05',title:'Имя',definition:'Исследовать имя предмета или человека: собственное имя, прозвище, дополнительное название, значение и происхождение.',example:'Александр — имя; Невский — прозвание, связанное с Невой.'},
+  {id:'lit-06',title:'Действие и претерпевание',definition:'Определить, кто действует, на что направлено действие и что испытывает изменение. Учесть средства, помощников, препятствия и результат.',example:'Кузнец действует: куёт меч; меч — предмет, на который направлено действие.'},
+  {id:'lit-07',title:'Место',definition:'Указать, где находится предмет и через что или по чему он движется; учесть направление, расстояние, близость и удалённость.',example:'Лодка находится у берега и движется по реке.'},
+  {id:'lit-08',title:'Время',definition:'Определить, когда происходит событие и как долго оно продолжается.',example:'Работа началась утром и продолжалась два часа.'},
+  {id:'lit-09',title:'Происхождение',definition:'Найти источник, начало или того, от кого и откуда возникает предмет или явление.',example:'Мёд происходит от деятельности пчёл; хлеб делают из зерна.'},
+  {id:'lit-10',title:'Причина (цель)',definition:'В этом месте Ломоносов рассматривает прежде всего цель, ради которой совершается действие: для чего оно предпринимается.',example:'Земледелец пашет поле, чтобы получить урожай.'},
+  {id:'lit-11',title:'Предыдущее и последующее',definition:'Рассмотреть, что было до события и что произошло после него.',example:'Посев предшествует всходам, а всходы — созреванию урожая.'},
+  {id:'lit-12',title:'Признаки',definition:'Найти наблюдаемые признаки, по которым можно судить о другом явлении, в том числе о прошлом или вероятном будущем.',example:'Дым указывает на огонь; тёмные тучи могут предвещать дождь.'},
+  {id:'lit-13',title:'Обстоятельства',definition:'Учитывать предметы и явления, которые не составляют сам объект, но связаны с ним ситуацией или окружением.',example:'Рассматривая реку, можно упомянуть находящиеся на ней суда и птиц.'},
+  {id:'lit-14',title:'Подобия',definition:'Сопоставить предметы по сходным свойствам или действиям. Сравнение может касаться одного или нескольких признаков.',example:'Двух правителей можно сравнить по смелости, справедливости и решительности.'},
+  {id:'lit-15',title:'Противные и несходные вещи',definition:'Показать противоположные качества или состояния, а также несходные действия, связанные с ними.',example:'Противоположности — любовь и ненависть, день и ночь; страх может проявляться в бегстве.'},
+  {id:'lit-16',title:'Уравнения',definition:'Сопоставить предметы как равные, превосходящие друг друга или уступающие по степени какого-либо свойства. Это не математическое уравнение.',example:'Сравнить два города по размеру: один больше, меньше или равен другому.'}
+];
+const LIT_STATUS_OPTIONS = [
+  {value:'not-started',label:'Не изучено'},
+  {value:'read',label:'Ознакомился'},
+  {value:'understand',label:'Понимаю'},
+  {value:'mastered',label:'Усвоено'}
+];
+function loadLiteratureProgress(){
+  const defaults={intro:'understand','chapter-1':'read'};
+  LIT_CONCEPTS.forEach(item=>{defaults[item.id]='read'});
+  try{return Object.assign(defaults,JSON.parse(localStorage.getItem('rusLiteratureProgressV1'))||{})}
+  catch(error){return defaults}
+}
+let literatureProgress=loadLiteratureProgress();
+function literatureStatusOptions(selected){
+  return LIT_STATUS_OPTIONS.map(option=>'<option value="'+option.value+'"'+(option.value===selected?' selected':'')+'>'+option.label+'</option>').join('');
+}
+function renderLiterature(){
+  const host=$('#literatureConcepts');
+  if(!host)return;
+  host.innerHTML=LIT_CONCEPTS.map((item,index)=>{
+    const selected=literatureProgress[item.id]||'read';
+    return '<article class="lit-card"><div class="lit-card-top"><span class="lit-number">'+(index+1)+'</span><div class="lit-card-title">'+esc(item.title)+'</div></div><p class="lit-definition">'+esc(item.definition)+'</p><p class="lit-example"><b>Пример.</b> '+esc(item.example)+'</p><div class="lit-card-foot"><label for="status-'+item.id+'">Мой статус</label><select class="lit-status" id="status-'+item.id+'" data-lit-status="'+item.id+'">'+literatureStatusOptions(selected)+'</select></div></article>';
+  }).join('');
+  $$('[data-lit-status]').forEach(select=>{
+    select.value=literatureProgress[select.dataset.litStatus]||'read';
+    select.addEventListener('change',()=>{
+      literatureProgress[select.dataset.litStatus]=select.value;
+      saveLiteratureProgress();
+    });
+  });
+  updateLiteratureStats();
+}
+function saveLiteratureProgress(){
+  try{localStorage.setItem('rusLiteratureProgressV1',JSON.stringify(literatureProgress))}
+  catch(error){showToast('Не удалось сохранить прогресс в этом браузере')}
+  updateLiteratureStats();
+}
+function updateLiteratureStats(){
+  const ids=['intro','chapter-1'].concat(LIT_CONCEPTS.map(item=>item.id));
+  const started=ids.filter(id=>(literatureProgress[id]||'not-started')!=='not-started').length;
+  const mastered=ids.filter(id=>literatureProgress[id]==='mastered').length;
+  $('#litStarted').textContent=started;
+  $('#litMastered').textContent=mastered;
+  $('#litTotal').textContent=ids.length;
+  $('#litProgressFill').style.width=(mastered/ids.length*100)+'%';
+}
+$$('[data-lit-status]').forEach(select=>{
+  select.addEventListener('change',()=>{
+    literatureProgress[select.dataset.litStatus]=select.value;
+    saveLiteratureProgress();
+  });
+});
+$$('[data-lit-recall]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    literatureProgress['chapter-1']=button.dataset.litRecall;
+    const chapterSelect=$('[data-lit-status="chapter-1"]');
+    if(chapterSelect)chapterSelect.value=button.dataset.litRecall;
+    saveLiteratureProgress();
+    showToast('Статус главы обновлён');
+  });
+});
+
 let mode='date-event', deck=[], index=0, revealed=false, sessionKnown=0, sessionWrong=[], currentSettings={};
 let stats=loadStats();
 function showTab(tab){
   $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   const chronology=tab==='chronology';
+  const literature=tab==='literature';
   $('#chronologyPanel').classList.toggle('show',chronology);
-  $('#setupPanel').classList.toggle('hidden',chronology);
+  $('#literaturePanel').classList.toggle('show',literature);
+  $('#setupPanel').classList.toggle('hidden',tab!=='training');
   $('#practicePanel').classList.remove('show');
   $('#resultPanel').classList.remove('show');
   if(chronology)renderTimeline();
+  if(literature)renderLiterature();
 }
 $$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function loadStats(){try{return JSON.parse(localStorage.getItem('rusChronologyStats'))||{reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]}}catch(e){return {reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]}}}
@@ -214,7 +415,7 @@ function buildDeck(events,opts={}){
 }
 function cardYear(c){return c.type==='interval'?c.a.year:c.event.year}
 function beginSession(options={}){
- $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='training'));$('#chronologyPanel').classList.remove('show');
+ $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='training'));$('#chronologyPanel').classList.remove('show');$('#literaturePanel').classList.remove('show');
  const events=options.events||filteredEvents();deck=options.deck||buildDeck(events,{onlyMissed:options.onlyMissed});
  if(!deck.length){showToast('Для этого выбора недостаточно событий. Выбери другой период.');return}
  index=0;revealed=false;sessionKnown=0;sessionWrong=[];currentSettings={mode,period:$('#period').value,intervalDates:$('#intervalDates').value};$('#setupPanel').classList.add('hidden');$('#resultPanel').classList.remove('show');$('#practicePanel').classList.add('show');renderCard();window.scrollTo({top:0,behavior:'smooth'});
