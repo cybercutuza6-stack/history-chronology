@@ -20,6 +20,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:20p
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:720px){.timeline-tools{grid-template-columns:1fr}.timeline-item{grid-template-columns:1fr;gap:5px}.wrap{width:min(100% - 22px,620px);padding-top:21px}.local-tag{display:none}.stats{gap:7px}.stat{padding:11px}.stat-value{font-size:21px}.panel{padding:15px;border-radius:18px}.modes{grid-template-columns:1fr;gap:8px}.mode{min-height:0;padding:12px}.mode-name{margin-top:5px}.controls{grid-template-columns:1fr 1fr}.field:first-child{grid-column:1/-1}.pair-field.visible,.interval-date-field.visible{grid-column:1/-1}.start-row{align-items:flex-start;flex-direction:column}.start-row .btn{width:100%}.flashcard{min-height:250px;padding:23px 16px}.practice-top{flex-wrap:wrap}.progress-wrap{order:3;max-width:none;flex-basis:100%}.result-grid{gap:7px}.result-cell{padding:10px}.result-cell b{font-size:21px}.footer{align-items:flex-start;flex-direction:column}}
 
+#syncPanel input:focus{outline:2px solid var(--accent);outline-offset:2px}
 /* Литература: единый стиль с историческим тренажёром */
 .literature-panel{display:none;margin-top:0}.literature-panel.show{display:block}
 .lit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}
@@ -100,6 +101,23 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:20p
     <div class="timeline" id="timelineList"></div>
   </section>
 
+
+  <section class="panel" id="syncPanel" style="margin:0 0 16px;padding:16px 18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><div style="font-weight:750">Синхронизация прогресса</div><div id="syncMessage" style="font-size:12px;color:var(--muted);margin-top:4px">Войди, чтобы сохранять прогресс литературы на всех устройствах.</div></div>
+      <div id="syncAccount" style="display:none;font-size:12px;color:var(--muted)"></div>
+    </div>
+    <div id="syncAuthForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <input id="syncEmail" type="email" autocomplete="email" placeholder="Электронная почта" style="flex:1;min-width:190px;background:#0d1726;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px">
+      <input id="syncPassword" type="password" autocomplete="current-password" placeholder="Пароль (не менее 6 символов)" style="flex:1;min-width:190px;background:#0d1726;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px">
+      <button class="btn btn-primary" id="syncSignIn" type="button">Войти</button>
+      <button class="btn btn-secondary" id="syncSignUp" type="button">Создать аккаунт</button>
+    </div>
+    <div id="syncSignedIn" style="display:none;margin-top:12px;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--green)">Облачная синхронизация включена</span>
+      <button class="btn btn-secondary" id="syncSignOut" type="button">Выйти</button>
+    </div>
+  </section>
 
   <section class="panel literature-panel" id="literaturePanel" aria-label="Раздел литературы">
     <div class="lit-head">
@@ -311,6 +329,113 @@ function loadLiteratureProgress(){
   catch(error){return defaults}
 }
 let literatureProgress=loadLiteratureProgress();
+const SUPABASE_URL='https://kjsqyvqyksamagcggfcb.supabase.co';
+const SUPABASE_KEY='sb_publishable_peDms5mYPucZqicHGFyjBw_3vuueUY0';
+let supabaseClient=null, syncUser=null, syncBusy=false, syncFirstCloudLoad=false;
+function setSyncMessage(message,isError=false){
+ const el=$('#syncMessage'); if(el){el.textContent=message;el.style.color=isError?'var(--red)':'var(--muted)'}
+}
+function setSyncSignedIn(user){
+ syncUser=user||null;
+ $('#syncAuthForm').style.display=syncUser?'none':'flex';
+ $('#syncSignedIn').style.display=syncUser?'flex':'none';
+ $('#syncAccount').style.display=syncUser?'block':'none';
+ $('#syncAccount').textContent=syncUser?syncUser.email||'Выполнен вход':'';
+}
+function validStatus(value){return LIT_STATUS_OPTIONS.some(option=>option.value===value)}
+function persistLocalLiterature(){
+ try{localStorage.setItem('rusLiteratureProgressV1',JSON.stringify(literatureProgress))}
+ catch(error){setSyncMessage('Не удалось сохранить локальную копию прогресса.',true)}
+}
+async function cloudLoadLiterature(){
+ if(!supabaseClient||!syncUser||syncBusy)return;
+ syncBusy=true;
+ try{
+  const {data,error}=await supabaseClient.from('literature_progress').select('item_id,status,updated_at');
+  if(error)throw error;
+  const localRaw=JSON.parse(localStorage.getItem('rusLiteratureProgressV1')||'{}');
+  const localHasData=Object.keys(localRaw).length>0;
+  if(!data.length&&localHasData){
+   const rows=Object.entries(literatureProgress).filter(([item,status])=>validStatus(status)).map(([item_id,status])=>({user_id:syncUser.id,item_id,status}));
+   if(rows.length){
+    const {error:saveError}=await supabaseClient.from('literature_progress').upsert(rows,{onConflict:'user_id,item_id'});
+    if(saveError)throw saveError;
+   }
+   setSyncMessage('Локальные отметки перенесены в облако. Синхронизация включена.');
+  }else if(data.length){
+   const cloud={};
+   data.forEach(row=>{if(validStatus(row.status))cloud[row.item_id]=row.status});
+   literatureProgress=Object.assign({},literatureProgress,cloud);
+   persistLocalLiterature();
+   setSyncMessage('Прогресс загружен из облака и синхронизирован.');
+  }else{
+   setSyncMessage('Облачный аккаунт подключён. Отметки будут сохраняться автоматически.');
+  }
+  syncFirstCloudLoad=true;
+  renderLiterature();
+ }catch(error){
+  setSyncMessage('Ошибка загрузки облачного прогресса: '+(error.message||error),true);
+ }finally{syncBusy=false}
+}
+async function cloudSaveLiterature(itemId,status){
+ if(!supabaseClient||!syncUser||!syncFirstCloudLoad)return;
+ try{
+  const {error}=await supabaseClient.from('literature_progress').upsert({
+   user_id:syncUser.id,item_id:itemId,status,updated_at:new Date().toISOString()
+  },{onConflict:'user_id,item_id'});
+  if(error)throw error;
+  setSyncMessage('Изменения сохранены в облаке.');
+ }catch(error){
+  setSyncMessage('Не удалось синхронизировать: '+(error.message||error),true);
+ }
+}
+async function initCloudSync(){
+ try{
+  const module=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  supabaseClient=module.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  setSyncSignedIn(data.session?.user||null);
+  if(data.session?.user)await cloudLoadLiterature();
+  else setSyncMessage('Войди или создай аккаунт, чтобы синхронизировать прогресс между устройствами.');
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+   const user=session?.user||null;
+   const changed=user?.id!==syncUser?.id;
+   setSyncSignedIn(user);
+   syncFirstCloudLoad=false;
+   if(changed&&user)setTimeout(()=>cloudLoadLiterature(),0);
+   if(!user)setSyncMessage('Вход не выполнен. Прогресс хранится только в этом браузере.');
+  });
+ }catch(error){setSyncMessage('Не удалось подключиться к облаку: '+(error.message||error),true)}
+}
+async function submitSyncAuth(kind){
+ if(!supabaseClient){setSyncMessage('Подключение ещё загружается. Обнови страницу.',true);return}
+ const email=$('#syncEmail').value.trim(),password=$('#syncPassword').value;
+ if(!email||!password){setSyncMessage('Введи электронную почту и пароль.',true);return}
+ if(password.length<6){setSyncMessage('Пароль должен содержать не менее 6 символов.',true);return}
+ const buttons=[$('#syncSignIn'),$('#syncSignUp')];buttons.forEach(b=>b.disabled=true);
+ try{
+  const result=kind==='signup'
+   ?await supabaseClient.auth.signUp({email,password})
+   :await supabaseClient.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(kind==='signup'&&!result.data.session){
+   setSyncMessage('Аккаунт создан. Проверь почту и подтверди адрес, затем войди.');
+  }else if(result.data.user){
+   setSyncSignedIn(result.data.user);
+   await cloudLoadLiterature();
+  }
+ }catch(error){setSyncMessage(error.message||'Ошибка авторизации.',true)}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('#syncSignIn').addEventListener('click',()=>submitSyncAuth('signin'));
+$('#syncSignUp').addEventListener('click',()=>submitSyncAuth('signup'));
+$('#syncSignOut').addEventListener('click',async()=>{
+ if(!supabaseClient)return;
+ const {error}=await supabaseClient.auth.signOut();
+ if(error)setSyncMessage(error.message,true);
+ else{syncFirstCloudLoad=false;setSyncSignedIn(null);setSyncMessage('Вы вышли. Локальная копия прогресса сохранена.')}
+});
 function literatureStatusOptions(selected){
   return LIT_STATUS_OPTIONS.map(option=>'<option value="'+option.value+'"'+(option.value===selected?' selected':'')+'>'+option.label+'</option>').join('');
 }
@@ -326,10 +451,11 @@ function renderLiterature(){
   });
   updateLiteratureStats();
 }
-function saveLiteratureProgress(){
+function saveLiteratureProgress(changedItem){
   try{localStorage.setItem('rusLiteratureProgressV1',JSON.stringify(literatureProgress))}
   catch(error){showToast('Не удалось сохранить прогресс в этом браузере')}
   updateLiteratureStats();
+  if(changedItem)cloudSaveLiterature(changedItem,literatureProgress[changedItem]);
 }
 function updateLiteratureStats(){
   const ids=['intro','chapter-1'].concat(LIT_CONCEPTS.map(item=>item.id));
@@ -344,14 +470,14 @@ document.addEventListener('change',event=>{
   const select=event.target.closest('[data-lit-status]');
   if(!select)return;
   literatureProgress[select.dataset.litStatus]=select.value;
-  saveLiteratureProgress();
+  saveLiteratureProgress(select.dataset.litStatus);
 });
 $$('[data-lit-recall]').forEach(button=>{
   button.addEventListener('click',()=>{
     literatureProgress['chapter-1']=button.dataset.litRecall;
     const chapterSelect=$('[data-lit-status="chapter-1"]');
     if(chapterSelect)chapterSelect.value=button.dataset.litRecall;
-    saveLiteratureProgress();
+    saveLiteratureProgress('chapter-1');
     showToast('Статус главы обновлён');
   });
 });
@@ -457,6 +583,7 @@ $('#resetStats').addEventListener('click',()=>{if(confirm('Удалить всю
 function showToast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('#practicePanel').classList.contains('show')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!revealed)reveal()} });
 renderStats();updateAvailable();renderTimeline();
+initCloudSync();
 </script>
 </body>
 </html>
