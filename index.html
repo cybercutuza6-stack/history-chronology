@@ -584,11 +584,11 @@ $('#syncSignOut').addEventListener('click',async()=>{
  if(error)setSyncMessage(error.message,true);
  else{syncFirstCloudLoad=false;setSyncSignedIn(null);setSyncMessage('Вы вышли. Локальная копия прогресса сохранена.')}
 });
-$('[data-lit-view]').forEach(button=>button.addEventListener('click',()=>{
+$$('[data-lit-view]').forEach(button=>button.addEventListener('click',()=>{
  const reader=button.dataset.litView==='reader';
  $('#litStudyView').hidden=reader;
  $('#litReaderView').hidden=!reader;
- $('[data-lit-view]').forEach(item=>{
+ $$('[data-lit-view]').forEach(item=>{
   const active=item===button;
   item.classList.toggle('btn-primary',active);
   item.classList.toggle('btn-secondary',!active);
