@@ -522,7 +522,7 @@ function mergeChronologyStats(rows){
  return merged;
 }
 function saveStats(){
- try{localStorage.setItem('rusChronologyStats',JSON.stringify(deviceStats))}
+ try{localStorage.setItem('rusChronologyStats',JSON.stringify(deviceStats));localStorage.setItem('rusChronologyStatsUpdatedAt',String(Date.now()))}
  catch(e){showToast('Браузер не разрешил сохранить статистику')}
  stats=mergeChronologyStats([{stats:deviceStats}]);
  renderStats();
