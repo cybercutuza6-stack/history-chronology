@@ -396,14 +396,14 @@ async function initCloudSync(){
   const {data,error}=await supabaseClient.auth.getSession();
   if(error)throw error;
   setSyncSignedIn(data.session?.user||null);
-  if(data.session?.user)await cloudLoadLiterature();
+  if(data.session?.user){await cloudLoadLiterature();await cloudLoadChronology()}
   else setSyncMessage('Войди или создай аккаунт, чтобы синхронизировать прогресс между устройствами.');
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
    const user=session?.user||null;
    const changed=user?.id!==syncUser?.id;
    setSyncSignedIn(user);
    syncFirstCloudLoad=false;
-   if(changed&&user)setTimeout(()=>cloudLoadLiterature(),0);
+   if(changed&&user)setTimeout(async()=>{await cloudLoadLiterature();await cloudLoadChronology()},0);
    if(!user)setSyncMessage('Вход не выполнен. Прогресс хранится только в этом браузере.');
   });
  }catch(error){setSyncMessage('Не удалось подключиться к облаку: '+(error.message||error),true)}
@@ -498,7 +498,81 @@ function showTab(tab){
 }
 $$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function loadStats(){try{return JSON.parse(localStorage.getItem('rusChronologyStats'))||{reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]}}catch(e){return {reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]}}}
-function saveStats(){try{localStorage.setItem('rusChronologyStats',JSON.stringify(stats))}catch(e){showToast('Браузер не разрешил сохранить статистику')}}
+const CHRONOLOGY_DEVICE_KEY='rusChronologyDeviceIdV1';
+function getChronologyDeviceId(){
+ let id=localStorage.getItem(CHRONOLOGY_DEVICE_KEY);
+ if(!id){id=(crypto.randomUUID?crypto.randomUUID():('device-'+Date.now()+'-'+Math.random().toString(36).slice(2)));localStorage.setItem(CHRONOLOGY_DEVICE_KEY,id)}
+ return id;
+}
+const chronologyDeviceId=getChronologyDeviceId();
+let deviceStats=loadStats();
+let chronologySyncReady=false, chronologySyncBusy=false;
+function mergeChronologyStats(rows){
+ const merged={reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]};
+ for(const row of rows){
+  const value=row.stats||{};
+  merged.reviewed+=Number(value.reviewed)||0;
+  merged.known+=Number(value.known)||0;
+  merged.wrong+=Number(value.wrong)||0;
+  merged.knownIds.push(...(Array.isArray(value.knownIds)?value.knownIds:[]));
+  merged.missedIds.push(...(Array.isArray(value.missedIds)?value.missedIds:[]));
+ }
+ merged.knownIds=[...new Set(merged.knownIds)];
+ merged.missedIds=[...new Set(merged.missedIds)].filter(id=>!merged.knownIds.includes(id));
+ return merged;
+}
+function saveStats(){
+ try{localStorage.setItem('rusChronologyStats',JSON.stringify(deviceStats))}
+ catch(e){showToast('Браузер не разрешил сохранить статистику')}
+ stats=mergeChronologyStats([{stats:deviceStats}]);
+ renderStats();
+ if(syncUser&&chronologySyncReady)cloudSaveChronology();
+}
+async function cloudSaveChronology(){
+ if(!supabaseClient||!syncUser||!chronologySyncReady)return;
+ try{
+  const {error}=await supabaseClient.from('chronology_progress').upsert({
+   user_id:syncUser.id,device_id:chronologyDeviceId,stats:deviceStats,updated_at:new Date().toISOString()
+  },{onConflict:'user_id,device_id'});
+  if(error)throw error;
+  await cloudLoadChronology();
+ }catch(error){setSyncMessage('Ошибка синхронизации истории: '+(error.message||error),true)}
+}
+async function cloudLoadChronology(){
+ if(!supabaseClient||!syncUser||chronologySyncBusy)return;
+ chronologySyncBusy=true;
+ try{
+  const {data,error}=await supabaseClient.from('chronology_progress').select('device_id,stats,updated_at');
+  if(error)throw error;
+  const localRow=data.find(row=>row.device_id===chronologyDeviceId);
+  if(!localRow){
+   const {error:insertError}=await supabaseClient.from('chronology_progress').upsert({
+    user_id:syncUser.id,device_id:chronologyDeviceId,stats:deviceStats,updated_at:new Date().toISOString()
+   },{onConflict:'user_id,device_id'});
+   if(insertError)throw insertError;
+   data.push({device_id:chronologyDeviceId,stats:deviceStats});
+  }else{
+   const remoteUpdated=Date.parse(localRow.updated_at||0),localUpdated=Number(localStorage.getItem('rusChronologyStatsUpdatedAt')||0);
+   if(localUpdated>remoteUpdated){
+    const {error:upsertError}=await supabaseClient.from('chronology_progress').upsert({
+     user_id:syncUser.id,device_id:chronologyDeviceId,stats:deviceStats,updated_at:new Date(localUpdated).toISOString()
+    },{onConflict:'user_id,device_id'});
+    if(upsertError)throw upsertError;
+    localRow.stats=deviceStats;
+   }else{
+    deviceStats=localRow.stats||deviceStats;
+    localStorage.setItem('rusChronologyStats',JSON.stringify(deviceStats));
+   }
+  }
+  const {data:allRows,error:allError}=await supabaseClient.from('chronology_progress').select('device_id,stats');
+  if(allError)throw allError;
+  stats=mergeChronologyStats(allRows);
+  chronologySyncReady=true;
+  renderStats();
+  setSyncMessage('Облачная синхронизация включена: литература и история.');
+ }catch(error){setSyncMessage('Ошибка синхронизации истории: '+(error.message||error),true)}
+ finally{chronologySyncBusy=false}
+}
 function renderTimeline(){
  const value=$('#timelinePeriod').value;
  let events=[...EVENTS];
@@ -579,7 +653,7 @@ $('#startBtn').addEventListener('click',()=>beginSession());
 $('#retryBtn').addEventListener('click',()=>{const missed=[...sessionWrong];const savedMode=mode;beginSession({deck:shuffle(missed)});mode=savedMode});
 $('#againBtn').addEventListener('click',()=>beginSession());
 $('#backBtn').addEventListener('click',()=>{$('#resultPanel').classList.remove('show');$('#setupPanel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})});
-$('#resetStats').addEventListener('click',()=>{if(confirm('Удалить всю сохранённую статистику?')){stats={reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]};saveStats();renderStats();showToast('Статистика сброшена')}});
+$('#resetStats').addEventListener('click',()=>{if(confirm('Удалить всю сохранённую статистику?')){deviceStats={reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]};saveStats();renderStats();showToast('Статистика сброшена')}});
 function showToast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('#practicePanel').classList.contains('show')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!revealed)reveal()} });
 renderStats();updateAvailable();renderTimeline();
