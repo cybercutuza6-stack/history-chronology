@@ -416,7 +416,7 @@ async function submitSyncAuth(kind){
  const buttons=[$('#syncSignIn'),$('#syncSignUp')];buttons.forEach(b=>b.disabled=true);
  try{
   const result=kind==='signup'
-   ?await supabaseClient.auth.signUp({email,password})
+   ?await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://cybercutuza6-stack.github.io/history-chronology/'}})
    :await supabaseClient.auth.signInWithPassword({email,password});
   if(result.error)throw result.error;
   if(kind==='signup'&&!result.data.session){
