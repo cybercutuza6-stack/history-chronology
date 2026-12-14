@@ -323,10 +323,6 @@ function renderLiterature(){
   }).join('');
   $$('[data-lit-status]').forEach(select=>{
     select.value=literatureProgress[select.dataset.litStatus]||'read';
-    select.addEventListener('change',()=>{
-      literatureProgress[select.dataset.litStatus]=select.value;
-      saveLiteratureProgress();
-    });
   });
   updateLiteratureStats();
 }
@@ -344,11 +340,11 @@ function updateLiteratureStats(){
   $('#litTotal').textContent=ids.length;
   $('#litProgressFill').style.width=(mastered/ids.length*100)+'%';
 }
-$$('[data-lit-status]').forEach(select=>{
-  select.addEventListener('change',()=>{
-    literatureProgress[select.dataset.litStatus]=select.value;
-    saveLiteratureProgress();
-  });
+document.addEventListener('change',event=>{
+  const select=event.target.closest('[data-lit-status]');
+  if(!select)return;
+  literatureProgress[select.dataset.litStatus]=select.value;
+  saveLiteratureProgress();
 });
 $$('[data-lit-recall]').forEach(button=>{
   button.addEventListener('click',()=>{
