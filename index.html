@@ -755,7 +755,7 @@ let mode='date-event', deck=[], index=0, revealed=false, sessionKnown=0, session
 let stats=loadStats();
 function showTab(tab){
   const chronology=tab==='chronology';
-  $('.history-tab').forEach(button=>button.classList.toggle('active',button.dataset.historyTab===tab));
+  $$('.history-tab').forEach(button=>button.classList.toggle('active',button.dataset.historyTab===tab));
   $('#chronologyPanel').classList.toggle('show',chronology);
   $('#setupPanel').classList.toggle('hidden',chronology);
   $('#practicePanel').classList.remove('show');
@@ -763,7 +763,7 @@ function showTab(tab){
   if(chronology)renderTimeline();
 }
 function showPage(page){
-  $('.page-view').forEach(view=>view.classList.toggle('active',view.id===page));
+  $$('.page-view').forEach(view=>view.classList.toggle('active',view.id===page));
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function openHistory(){showPage('historyView');showTab('training');updateAvailable();renderStats()}
@@ -772,11 +772,11 @@ function openHome(){showPage('homeView')}
 $('#homeButton').addEventListener('click',openHome);
 $('#backFromHistory').addEventListener('click',openHome);
 $('#backFromLiterature').addEventListener('click',openHome);
-$('[data-subject]').forEach(button=>button.addEventListener('click',()=>{
+$$('[data-subject]').forEach(button=>button.addEventListener('click',()=>{
   if(button.dataset.subject==='history')openHistory();
   if(button.dataset.subject==='literature')openLiterature();
 }));
-$('[data-history-tab]').forEach(button=>button.addEventListener('click',()=>showTab(button.dataset.historyTab)));
+$$('[data-history-tab]').forEach(button=>button.addEventListener('click',()=>showTab(button.dataset.historyTab)));
 function loadStats(){try{return JSON.parse(localStorage.getItem('rusChronologyStats'))||{reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]}}catch(e){return {reviewed:0,known:0,wrong:0,knownIds:[],missedIds:[]}}}
 const CHRONOLOGY_DEVICE_KEY='rusChronologyDeviceIdV1';
 function getChronologyDeviceId(){
