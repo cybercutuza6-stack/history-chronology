@@ -947,9 +947,28 @@ function plural(n,forms){let n1=Math.abs(n)%100,n2=n1%10;if(n1>10&&n1<20)return 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function reveal(){if(revealed)return;revealed=true;$('#flashcard').classList.add('revealed');$('#answerBox').setAttribute('aria-hidden','false');$('#flashcard').setAttribute('aria-label','Ответ показан');$('#revealActions').classList.add('hidden');$('#rateActions').classList.add('show')}
 $('#revealBtn').addEventListener('click',reveal);$('#flashcard').addEventListener('click',reveal);$('#flashcard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal()}});
-function mark(known){const c=deck[index];const key=c.id;stats.reviewed++;
- if(known){stats.known++;sessionKnown++;if(!stats.knownIds.includes(key))stats.knownIds.push(key);stats.missedIds=stats.missedIds.filter(x=>x!==key)}else{stats.wrong++;sessionWrong.push(c);if(!stats.missedIds.includes(key))stats.missedIds.push(key);stats.knownIds=stats.knownIds.filter(x=>x!==key)}
- saveStats();renderStats();index++;if(index<deck.length)renderCard();else finishSession();}
+function mark(known){
+ const c=deck[index];
+ const key=c.id;
+ // Per-device progress is persisted locally and then merged with other devices for display.
+ deviceStats.reviewed=(Number(deviceStats.reviewed)||0)+1;
+ deviceStats.knownIds=Array.isArray(deviceStats.knownIds)?deviceStats.knownIds:[];
+ deviceStats.missedIds=Array.isArray(deviceStats.missedIds)?deviceStats.missedIds:[];
+ if(known){
+  deviceStats.known=(Number(deviceStats.known)||0)+1;
+  sessionKnown++;
+  if(!deviceStats.knownIds.includes(key))deviceStats.knownIds.push(key);
+  deviceStats.missedIds=deviceStats.missedIds.filter(x=>x!==key);
+ }else{
+  deviceStats.wrong=(Number(deviceStats.wrong)||0)+1;
+  sessionWrong.push(c);
+  if(!deviceStats.missedIds.includes(key))deviceStats.missedIds.push(key);
+  deviceStats.knownIds=deviceStats.knownIds.filter(x=>x!==key);
+ }
+ saveStats();
+ index++;
+ if(index<deck.length)renderCard();else finishSession();
+}
 $('#knownBtn').addEventListener('click',()=>mark(true));$('#wrongBtn').addEventListener('click',()=>mark(false));
 function finishSession(){ $('#progressBar').style.width='100%';$('#practicePanel').classList.remove('show');$('#resultPanel').classList.add('show');$('#resultTotal').textContent=deck.length;$('#resultKnown').textContent=sessionKnown;$('#resultWrong').textContent=sessionWrong.length;
  const area=$('#missArea');if(sessionWrong.length){area.innerHTML='<div class="section-title" style="font-size:14px">Карточки для повторения</div>'+sessionWrong.map(c=>`<div class="miss-item">${c.type==='interval'?`${esc(c.a.title)} → ${esc(c.b.title)}`:esc(c.type==='date-event'?c.event.date:c.event.title)}</div>`).join('')}else area.innerHTML='<div class="empty">Отлично: ошибок в этой тренировке нет.</div>';
