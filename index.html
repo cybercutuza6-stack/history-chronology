@@ -143,6 +143,28 @@ button.subject-card:hover{border-color:#7296c5;transform:translateY(-2px);backgr
 }
 @media(max-width:390px){.site-header .subtitle{max-width:195px}.planned-card{display:block}.planned-card .subject-icon{margin-bottom:10px}}
 
+
+/* Упрощённая главная: только предметы и состав разделов */
+.home-view .subject-section{margin:18px 0 25px}
+.home-view .subject-section-head{align-items:center;margin-bottom:12px}
+.home-view .subject-section-head h2{margin:0;font-size:18px}
+.home-view .subject-grid{gap:11px}
+.home-view .subject-card{min-height:112px;padding:17px}
+.home-view .subject-card-body{justify-content:center;gap:0}
+.home-view .subject-card .subject-title{font-size:18px}
+.home-view .subject-card .subject-meta{margin-top:11px}
+.home-view .planned-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-view .planned-card{min-height:76px;padding:13px;align-items:center;gap:10px;justify-content:flex-start}
+.home-view .planned-card .subject-icon{flex:0 0 35px;width:35px;height:35px}
+.home-view .planned-card .subject-title{font-size:14px}
+.home-view #syncPanel{margin-top:27px!important}
+@media(max-width:850px){.home-view .planned-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .home-view .subject-section{margin:14px 0 22px}
+ .home-view .subject-card{min-height:100px;padding:15px}
+ .home-view .planned-card{min-height:68px;padding:11px;display:flex}
+}
+
 </style>
 </head>
 <body>
@@ -151,40 +173,45 @@ button.subject-card:hover{border-color:#7296c5;transform:translateY(-2px);backgr
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">✦</div>
       <div>
-        <div class="eyebrow">Личное пространство для обучения</div>
+        
         <h1>Библиотека знаний</h1>
-        <div class="subtitle">Предметы, учебные материалы и практика — в одном месте</div>
+        
       </div>
     </div>
     <button class="btn btn-quiet home-nav-button" id="homeButton" type="button">⌂ Главная</button>
   </header>
   <main class="page-view home-view active" id="homeView">
-    <section class="home-welcome">
-      <div><div class="eyebrow">ТВОЯ УЧЕБНАЯ СРЕДА</div><h2>Учись системно. Закрепляй знания.</h2><p>Выбери предмет, чтобы перейти к его материалам, тренировкам и заметкам.</p></div>
-      <div class="welcome-mark" aria-hidden="true">▤</div>
-    </section>
     <section class="subject-section">
-      <div class="subject-section-head"><div><h2>Предметы</h2><p>Разделы, которые уже доступны</p></div><span class="subject-count">2 доступны</span></div>
+      <div class="subject-section-head"><h2>Предметы</h2></div>
       <div class="subject-grid">
         <button class="subject-card" data-subject="history" type="button">
-          <span class="subject-icon" aria-hidden="true">⌛</span><span class="subject-card-body"><span class="subject-kicker">ПРЕДМЕТ</span><span class="subject-title">История</span><span class="subject-description">Историческая хронология, тренировка дат и повторение событий от Древней Руси до 1480 года.</span><span class="subject-meta"><span>Тренировка</span><span>Хронология</span></span></span><span class="subject-arrow" aria-hidden="true">↗</span>
+          <span class="subject-icon" aria-hidden="true">⌛</span>
+          <span class="subject-card-body">
+            <span class="subject-title">История</span>
+            <span class="subject-meta"><span>Тренировка</span><span>Хронология</span></span>
+          </span>
+          <span class="subject-arrow" aria-hidden="true">↗</span>
         </button>
         <button class="subject-card" data-subject="literature" type="button">
-          <span class="subject-icon" aria-hidden="true">📚</span><span class="subject-card-body"><span class="subject-kicker">ПРЕДМЕТ</span><span class="subject-title">Литература</span><span class="subject-description">Изучение книг по главам, современное изложение, понятия и проверка понимания.</span><span class="subject-meta"><span>1 книга в работе</span><span>Учебные материалы</span></span></span><span class="subject-arrow" aria-hidden="true">↗</span>
+          <span class="subject-icon" aria-hidden="true">📚</span>
+          <span class="subject-card-body">
+            <span class="subject-title">Литература</span>
+            <span class="subject-meta"><span>1 книга в работе</span><span>Учебные материалы</span></span>
+          </span>
+          <span class="subject-arrow" aria-hidden="true">↗</span>
         </button>
       </div>
     </section>
     <section class="subject-section planned-section">
-      <div class="subject-section-head"><div><h2>В планах</h2><p>Предметы, которые можно будет добавить в эту библиотеку</p></div></div>
+      <div class="subject-section-head"><h2>В планах</h2></div>
       <div class="subject-grid planned-grid">
-        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">Аа</span><span class="subject-card-body"><span class="subject-title">Русский язык</span><span class="subject-description">Грамматика, части речи, упражнения и проверочные задания.</span><span class="planned-label">В разработке</span></span></article>
-        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">∑</span><span class="subject-card-body"><span class="subject-title">Математика</span><span class="subject-description">Счёт, вычисления, задачи и постепенное усложнение тем.</span><span class="planned-label">В разработке</span></span></article>
-        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">🌍</span><span class="subject-card-body"><span class="subject-title">География</span><span class="subject-description">Карты, страны, регионы, реки и географические понятия.</span><span class="planned-label">В разработке</span></span></article>
-        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">♫</span><span class="subject-card-body"><span class="subject-title">Музыка</span><span class="subject-description">Теория музыки, ритм, интервалы, аккорды и практика.</span><span class="planned-label">В разработке</span></span></article>
+        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">Аа</span><span class="subject-title">Русский язык</span></article>
+        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">∑</span><span class="subject-title">Математика</span></article>
+        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">🌍</span><span class="subject-title">География</span></article>
+        <article class="subject-card planned-card"><span class="subject-icon" aria-hidden="true">♫</span><span class="subject-title">Музыка</span></article>
       </div>
     </section>
-    <div class="home-note"><span class="home-note-icon">↗</span><span>Библиотека будет расширяться: новые предметы и инструменты можно добавлять отдельными разделами, не смешивая их между собой.</span></div>
-  <section class="panel" id="syncPanel" style="margin:0 0 16px;padding:16px 18px">
+<section class="panel" id="syncPanel" style="margin:0 0 16px;padding:16px 18px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
       <div><div style="font-weight:750">Синхронизация прогресса</div><div id="syncMessage" style="font-size:12px;color:var(--muted);margin-top:4px">Войди, чтобы сохранять прогресс литературы на всех устройствах.</div></div>
       <div id="syncAccount" style="display:none;font-size:12px;color:var(--muted)"></div>
